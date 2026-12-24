@@ -1,0 +1,43 @@
+.title { margin-top: 1.5rem; }
+.search { margin-top: 1.5rem; }
+
+.options, .results { margin-block: 1.5rem; background: var(--floor); border-top: 3px solid var(--line); }
+.options li, .results li { border-bottom: 3px solid var(--line); }
+
+.row { display: flex; align-items: center; gap: 1rem; min-height: 4.25rem; padding: 0.75rem; cursor: pointer; position: relative; }
+.row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.row:hover { background: var(--floor-dark); }
+.row:has(input:checked) { background: var(--yellow); color: var(--ink); }
+.row:has(input:disabled) { cursor: not-allowed; color: var(--soft); }
+.row:has(input:disabled):hover { background: transparent; }
+.row:has(input:disabled) .box { border-style: dashed; border-color: var(--rule); }
+.row:has(input:focus-visible) { outline: 4px solid var(--yellow); outline-offset: 3px; }
+.box { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 3px solid currentColor; }
+.box svg { visibility: hidden; }
+.row input:checked ~ .box svg { visibility: visible; }
+
+.gameTitle { display: block; font-weight: 700; font-size: 1.2rem; }
+.description { display: block; font-size: 0.95rem; }
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom));
+  background: var(--floor-dark);
+  border: 4px solid var(--line);
+}
+.count { font-family: var(--paint); font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.hint { color: var(--soft); font-size: 0.95rem; }
+.barButtons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+
+.results li { padding: 0.75rem 0; }
+.resultHead { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.votes { flex: none; font-family: var(--paint); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.mineNote { display: flex; align-items: center; gap: 0.35rem; color: var(--yellow); font-weight: 700; }
+.resultStrip { display: block; height: 1.25rem; margin-top: 0.4rem; width: calc(var(--share) * 100%); background: var(--line); }
+.mine .resultStrip { background: var(--yellow); }
