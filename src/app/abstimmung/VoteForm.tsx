@@ -1,15 +1,17 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties } from 'react'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { CheckIcon } from '../../components/Icons.tsx'
+import { RoundStanding } from '../../components/RoundStanding.tsx'
 import { useSubmit } from '../../components/useSubmit.ts'
 import { plural } from '../../lib/format.ts'
-import type { PublicVoteView } from '../../lib/rounds.ts'
+import type { PublicRound } from '../../lib/rounds.ts'
 import { submitVote } from './actions.ts'
 import styles from './vote.module.css'
 
-export function VoteForm({ view }: { view: PublicVoteView }) {
-  const { round, options, myChoices, ballots } = view
+export function VoteForm({ view }: { view: PublicRound }) {
+  const { round, options, myChoices } = view
   const { state, pending, formProps } = useSubmit(submitVote)
   const [selected, setSelected] = useState<number[]>(myChoices)
   const [editing, setEditing] = useState(false)
@@ -28,43 +30,24 @@ export function VoteForm({ view }: { view: PublicVoteView }) {
   const full = selected.length >= max
   const query = search.trim().toLocaleLowerCase('de')
 
+  // The form lists games by title, not by standing.
+  const choices = [...options].sort((a, b) => a.title.localeCompare(b.title, 'de'))
+
   function toggle(id: number) {
     setSelected((list) => (list.includes(id) ? list.filter((x) => x !== id) : list.length < max ? [...list, id] : list))
   }
 
   if (!showForm) {
-    const top = Math.max(1, ...options.map((o) => o.votes ?? 0))
     return (
       <section aria-labelledby="runde">
         <h2 id="runde" className={styles.title}>
           {round.title}
         </h2>
-        <p className="lead">
-          {open ? 'Zwischenstand. Die Abstimmung läuft noch.' : 'Die Abstimmung ist geschlossen. Das ist das Ergebnis.'}{' '}
-          {plural(ballots ?? 0, 'Person hat', 'Personen haben')} abgestimmt.
-        </p>
-        <p className={state.ok ? 'form-ok' : 'form-error'} role="status">
-          {state.message}
-        </p>
-        <ul className={styles.results}>
-          {options.map((o) => {
-            const mine = myChoices.includes(o.gameId)
-            return (
-              <li key={o.gameId} className={mine ? styles.mine : undefined}>
-                <span className={styles.resultHead}>
-                  <span className={styles.gameTitle}>{o.title}</span>
-                  <span className={styles.votes}>{plural(o.votes ?? 0, 'Stimme', 'Stimmen')}</span>
-                </span>
-                {mine && (
-                  <span className={styles.mineNote}>
-                    <CheckIcon /> Deine Wahl
-                  </span>
-                )}
-                <span className={styles.resultStrip} style={{ '--share': (o.votes ?? 0) / top } as CSSProperties} aria-hidden="true" />
-              </li>
-            )
-          })}
-        </ul>
+        <RoundStanding view={view}>
+          <p className={state.ok ? 'form-ok' : 'form-error'} role="status">
+            {state.message}
+          </p>
+        </RoundStanding>
         {open && (
           <button
             type="button"
@@ -86,7 +69,12 @@ export function VoteForm({ view }: { view: PublicVoteView }) {
       <h2 id="runde" className={styles.title}>
         {round.title}
       </h2>
-      <p className="lead">Wählt eure Lieblingsspiele. Du kannst bis zu {plural(max, 'Spiel', 'Spiele')} wählen.</p>
+      <div className={styles.intro}>
+        <p className="lead">Wählt eure Lieblingsspiele. Du kannst bis zu {plural(max, 'Spiel', 'Spiele')} wählen.</p>
+        <Link href={`/abstimmung/${round.id}`} className="button button-plain">
+          Zwischenstand ansehen
+        </Link>
+      </div>
       <input type="hidden" name="roundId" value={round.id} />
 
       {options.length > 12 && (
@@ -104,7 +92,7 @@ export function VoteForm({ view }: { view: PublicVoteView }) {
       <fieldset>
         <legend className="sr-only">Spiele</legend>
         <ul className={styles.options}>
-          {options.map((o) => {
+          {choices.map((o) => {
             const checked = selected.includes(o.gameId)
             const hidden = query !== '' && !`${o.title} ${o.description}`.toLocaleLowerCase('de').includes(query)
             return (

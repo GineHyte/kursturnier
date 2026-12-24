@@ -8,7 +8,7 @@ import { createCourse, deleteCourse, updateCourse } from '../../lib/courses.ts'
 import { bulkAddGames, createGame, deleteGame, updateGame } from '../../lib/games.ts'
 import { formatSigned, plural } from '../../lib/format.ts'
 import { addEntry, deleteEntry } from '../../lib/points.ts'
-import { closeRound, createRound, deleteDraft, openRound, selectWinners, updateDraft } from '../../lib/rounds.ts'
+import { closeRound, createRound, deleteRound, openRound, selectWinners, updateDraft } from '../../lib/rounds.ts'
 import { courseSchema, gameSchema, idSchema, pointSchema, roundSchema } from '../../lib/schemas.ts'
 
 const fields = (data: FormData) => Object.fromEntries(data)
@@ -109,8 +109,8 @@ export async function editRound(_: ActionState, data: FormData): Promise<ActionS
 
 export async function removeRound(_: ActionState, data: FormData): Promise<ActionState> {
   const state = await adminAction((db) => {
-    deleteDraft(db, idOf(data))
-    return 'Entwurf gelöscht.'
+    deleteRound(db, idOf(data))
+    return 'Abstimmung gelöscht.'
   })
   if (state.ok) redirect('/admin/abstimmungen')
   return state

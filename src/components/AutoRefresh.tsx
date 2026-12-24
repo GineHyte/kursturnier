@@ -6,14 +6,17 @@ import { useEffect } from 'react'
 /**
  * Re-fetches the server data while the tab is visible. Also marks the first paint
  * as done, so that lanes that move on a refresh do not replay their animation.
+ * Pages without lanes pass `markPainted={false}`, so the ranking still animates when visited later.
  */
-export function AutoRefresh({ seconds = 30 }: { seconds?: number }) {
+export function AutoRefresh({ seconds = 30, markPainted = true }: { seconds?: number; markPainted?: boolean }) {
   const router = useRouter()
 
   useEffect(() => {
-    const painted = setTimeout(() => {
-      document.documentElement.dataset.painted = 'true'
-    }, 1200)
+    const painted = markPainted
+      ? setTimeout(() => {
+          document.documentElement.dataset.painted = 'true'
+        }, 1200)
+      : undefined
 
     let last = Date.now()
     async function refresh() {
@@ -37,7 +40,7 @@ export function AutoRefresh({ seconds = 30 }: { seconds?: number }) {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [router, seconds])
+  }, [router, seconds, markPainted])
 
   return null
 }

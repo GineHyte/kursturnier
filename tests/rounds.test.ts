@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { listGames } from '../src/lib/games.ts'
 import {
-  closeRound, createRound, openRound, publicVoteView, roundResults, selectWinners, submitBallot, updateDraft,
+  closeRound, createRound, currentRound, deleteRound, listClosedRounds, openRound, publicRound, roundResults, selectWinners,
+  submitBallot, updateDraft,
 } from '../src/lib/rounds.ts'
 import { games, tempDb } from './helpers.ts'
 
@@ -41,25 +42,77 @@ describe('ballot rules', () => {
   })
 })
 
-describe('count hiding', () => {
-  it('shows no counts before voting, shows them after voting or closing', () => {
-    expect(publicVoteView(t.db, null)).toBeNull() // drafts are invisible
+describe('public view', () => {
+  it('hides drafts and unknown rounds', () => {
+    expect(publicRound(t.db, round, null)).toBeNull()
+    expect(publicRound(t.db, 999, null)).toBeNull()
+    expect(currentRound(t.db, null)).toBeNull()
+  })
+
+  it('shows open counts without a vote and marks own choices', () => {
     openRound(t.db, round)
     submitBallot(t.db, round, 'other', [ids[0]!])
 
     for (const voter of [null, 'me']) {
-      const before = publicVoteView(t.db, voter)!
-      expect(before.ballots).toBeNull()
-      expect(before.options.every((o) => o.votes === null)).toBe(true)
+      const before = publicRound(t.db, round, voter)!
+      expect(before.ballots).toBe(1)
+      expect(before.options.map((o) => o.votes)).toEqual([1, 0, 0])
+      expect(before.myChoices).toEqual([])
     }
 
     submitBallot(t.db, round, 'me', [ids[1]!])
-    const after = publicVoteView(t.db, 'me')!
+    const after = currentRound(t.db, 'me')!
     expect(after.ballots).toBe(2)
     expect(after.myChoices).toEqual([ids[1]])
+    expect(JSON.stringify(after)).not.toContain('other')
 
     closeRound(t.db, round)
-    expect(publicVoteView(t.db, null)!.ballots).toBe(2)
+    expect(publicRound(t.db, round, null)!.ballots).toBe(2)
+  })
+
+  it('lists closed rounds newest closed first, without drafts and the open one', () => {
+    const make = (title: string) => createRound(t.db, { title, maxChoices: 1, gameIds: [ids[0]!] })
+    const [second, open] = [make('Zwei'), make('Offen')]
+    make('Entwurf')
+    const close = (id: number, at: string) => {
+      openRound(t.db, id)
+      closeRound(t.db, id)
+      t.db.prepare('UPDATE rounds SET closed_at = ? WHERE id = ?').run(at, id)
+    }
+    close(second, '2026-01-01T00:00:00.000Z')
+    close(round, '2026-02-01T00:00:00.000Z')
+    openRound(t.db, open)
+
+    expect(listClosedRounds(t.db).map((r) => r.id)).toEqual([round, second])
+    expect(currentRound(t.db, null)!.round.id).toBe(open)
+    closeRound(t.db, open)
+    expect(currentRound(t.db, null)!.round.id).toBe(open)
+  })
+})
+
+describe('deleting rounds', () => {
+  const count = (table: string) => (t.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n
+
+  it.each(['draft', 'open', 'closed'])('removes a %s round with its ballots, but keeps the games', (status) => {
+    if (status !== 'draft') {
+      openRound(t.db, round)
+      submitBallot(t.db, round, 'v', [ids[0]!])
+    }
+    if (status === 'closed') {
+      closeRound(t.db, round)
+      selectWinners(t.db, round, [ids[0]!])
+    }
+    const games = listGames(t.db)
+
+    deleteRound(t.db, round)
+
+    for (const table of ['rounds', 'round_options', 'ballots', 'ballot_choices']) expect(count(table), table).toBe(0)
+    expect(listGames(t.db)).toEqual(games)
+  })
+
+  it('rejects an unknown id', () => {
+    expect(() => deleteRound(t.db, 999)).toThrow('Diese Abstimmung gibt es nicht.')
+    expect(count('rounds')).toBe(1)
   })
 })
 

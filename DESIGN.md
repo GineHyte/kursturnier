@@ -27,6 +27,12 @@ Visible without JS; off with prefers-reduced-motion.
 A ruled list of games, large touch targets, whole row toggles. A chosen row is filled with yellow paint and has a check icon.
 Sticky bottom bar: "2 von 3 gewählt" and the button "Stimme abgeben". At the limit, other rows are disabled and the bar says why.
 After voting: strips show results, own choices are marked, "Stimme ändern" while the round is open.
+Before voting, the link "Zwischenstand ansehen" next to the intro leads to the round's result page; no vote is needed.
+The voting form lists games by title; result strips are ordered by votes.
+Result page `/abstimmung/[id]`: back link, title, status sentence, number of voters, strips; while open it refreshes
+itself and offers "Jetzt abstimmen" or "Stimme ändern".
+"Frühere Abstimmungen" below: a ruled list of closed rounds, newest first, each whole row a link with title, close date
+and number of voters. Omitted when empty; a round already shown in full is not repeated.
 States: no open round (show last result), closed, error, saving. A search field appears above 12 games.
 
 ## Admin

@@ -38,7 +38,7 @@ export function roundOptions(db: Db, roundId: number): RoundOption[] {
     .all(roundId) as RoundOption[]
 }
 
-/** Admin only: the public page must use `publicVoteView`. */
+/** Counts per option, most votes first. Ignores the status: public pages must use `publicRound`, which hides drafts. */
 export function roundResults(db: Db, roundId: number): { ballots: number; options: (RoundOption & { votes: number })[] } {
   const counts = new Map(
     (
@@ -99,11 +99,11 @@ export function updateDraft(db: Db, id: number, input: RoundInput): void {
   }).immediate()
 }
 
-export function deleteDraft(db: Db, id: number): void {
-  db.transaction(() => {
-    if (mustGetRound(db, id).status !== 'draft') throw new UserError('Nur Entwürfe können gelöscht werden.')
-    db.prepare('DELETE FROM rounds WHERE id = ?').run(id)
-  }).immediate()
+/** Any status. Options and ballots go with it (FK cascade); games stay as they are. */
+export function deleteRound(db: Db, id: number): void {
+  if (db.prepare('DELETE FROM rounds WHERE id = ?').run(id).changes === 0) {
+    throw new UserError('Diese Abstimmung gibt es nicht.')
+  }
 }
 
 /** draft -> open, or closed -> open (reopen). Only one round can be open. */
@@ -168,23 +168,17 @@ export function submitBallot(db: Db, roundId: number, voterHash: string, gameIds
   }).immediate()
 }
 
-export type PublicVoteView = {
+export type PublicRound = {
   round: Round
-  /** `votes` is null until this visitor has voted or the round is closed. */
-  options: (RoundOption & { votes: number | null })[]
-  ballots: number | null
+  options: (RoundOption & { votes: number })[]
+  ballots: number
   myChoices: number[]
 }
 
-/** What the public page may know: the open round, otherwise the last closed one. */
-export function publicVoteView(db: Db, voterHash: string | null): PublicVoteView | null {
-  const round = db
-    .prepare(
-      `SELECT ${ROUND_COLUMNS} FROM rounds WHERE status IN ('open', 'closed')
-       ORDER BY status = 'open' DESC, closed_at DESC, id DESC LIMIT 1`,
-    )
-    .get() as Round | undefined
-  if (!round) return null
+/** What everyone may see of an open or closed round, with or without having voted. Drafts do not exist here. */
+export function publicRound(db: Db, id: number, voterHash: string | null): PublicRound | null {
+  const round = getRound(db, id)
+  if (!round || round.status === 'draft') return null
 
   const myChoices = voterHash
     ? (
@@ -197,9 +191,29 @@ export function publicVoteView(db: Db, voterHash: string | null): PublicVoteView
       ).map((r) => r.gameId)
     : []
 
-  if (round.status === 'closed' || myChoices.length > 0) {
-    const results = roundResults(db, round.id)
-    return { round, options: results.options, ballots: results.ballots, myChoices }
-  }
-  return { round, options: roundOptions(db, round.id).map((o) => ({ ...o, votes: null })), ballots: null, myChoices }
+  return { round, ...roundResults(db, round.id), myChoices }
+}
+
+/** The open round, otherwise the last closed one. */
+export function currentRound(db: Db, voterHash: string | null): PublicRound | null {
+  const row = db
+    .prepare(
+      `SELECT id FROM rounds WHERE status IN ('open', 'closed')
+       ORDER BY status = 'open' DESC, closed_at DESC, id DESC LIMIT 1`,
+    )
+    .get() as { id: number } | undefined
+  return row ? publicRound(db, row.id, voterHash) : null
+}
+
+export type ClosedRound = { id: number; title: string; closedAt: string; ballots: number }
+
+/** Newest closed first. */
+export function listClosedRounds(db: Db): ClosedRound[] {
+  return db
+    .prepare(
+      `SELECT id, title, closed_at AS closedAt,
+         (SELECT COUNT(*) FROM ballots b WHERE b.round_id = rounds.id) AS ballots
+       FROM rounds WHERE status = 'closed' ORDER BY closed_at DESC, id DESC`,
+    )
+    .all() as ClosedRound[]
 }

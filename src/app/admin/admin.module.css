@@ -29,6 +29,7 @@ h2.heading { font-size: 2rem; margin-block: 2.5rem 0.75rem; }
 .edit > summary::-webkit-details-marker { display: none; }
 .edit > form { margin-top: 0.75rem; padding: 1rem; background: var(--floor-dark); }
 .more { margin-top: 1rem; }
+.danger { margin-top: 3rem; padding-top: 1.25rem; border-top: 3px solid var(--rule); }
 
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .choice, .swatch { position: relative; max-width: 100%; cursor: pointer; }

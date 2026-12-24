@@ -75,13 +75,6 @@ export default async function RoundPage({ params }: { params: Promise<{ id: stri
             <input type="hidden" name="id" value={round.id} />
             <SubmitButton>Abstimmung öffnen</SubmitButton>
           </ActionForm>
-          <Confirm
-            action={removeRound}
-            id={round.id}
-            label="Entwurf löschen"
-            question="Diesen Entwurf wirklich löschen?"
-            confirmLabel="Ja, löschen"
-          />
         </>
       )}
 
@@ -117,6 +110,20 @@ export default async function RoundPage({ params }: { params: Promise<{ id: stri
           </ActionForm>
         </>
       )}
+
+      <div className={styles.danger}>
+        <Confirm
+          action={removeRound}
+          id={round.id}
+          label={round.status === 'draft' ? 'Entwurf löschen' : 'Abstimmung löschen'}
+          question={
+            round.status === 'draft'
+              ? 'Diesen Entwurf wirklich löschen?'
+              : `„${round.title}“ mit ${plural(ballots, 'Stimmzettel', 'Stimmzetteln')} endgültig löschen? Das kann man nicht rückgängig machen.`
+          }
+          confirmLabel="Ja, löschen"
+        />
+      </div>
     </>
   )
 }

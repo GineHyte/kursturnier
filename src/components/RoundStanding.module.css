@@ -1,0 +1,8 @@
+.results { margin-block: 1.5rem; background: var(--floor); border-top: 3px solid var(--line); }
+.results li { padding: 0.75rem 0; border-bottom: 3px solid var(--line); }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.gameTitle { display: block; font-weight: 700; font-size: 1.2rem; }
+.votes { flex: none; font-family: var(--paint); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.mineNote { display: flex; align-items: center; gap: 0.35rem; color: var(--yellow); font-weight: 700; }
+.strip { display: block; height: 1.25rem; margin-top: 0.4rem; width: calc(var(--share) * 100%); background: var(--line); }
+.mine .strip { background: var(--yellow); }

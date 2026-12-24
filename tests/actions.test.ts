@@ -103,3 +103,22 @@ describe('vote action', () => {
     expect(voter_hash).not.toContain(voterId)
   })
 })
+
+describe('delete round action', () => {
+  it('needs a session, then deletes and redirects to the list', async () => {
+    const { removeRound } = await import('../src/app/admin/actions.ts')
+    const { login } = await import('../src/app/admin/login/actions.ts')
+    const { getDb } = await import('../src/lib/db/index.ts')
+    const { createGame } = await import('../src/lib/games.ts')
+    const { createRound, getRound } = await import('../src/lib/rounds.ts')
+    const game = createGame(getDb(), { title: 'Seil', description: '', status: 'idea' })
+    const id = createRound(getDb(), { title: 'Weg', maxChoices: 1, gameIds: [game] })
+
+    await expect(removeRound({}, form({ id: String(id) }))).rejects.toThrow('REDIRECT /admin/login')
+    expect(getRound(getDb(), id)).not.toBeNull()
+
+    await expect(login({}, form({ password: 'geheim' }))).rejects.toThrow('REDIRECT /admin')
+    await expect(removeRound({}, form({ id: String(id) }))).rejects.toThrow('REDIRECT /admin/abstimmungen')
+    expect(getRound(getDb(), id)).toBeNull()
+  })
+})
