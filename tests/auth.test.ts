@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { authConfig, configProblems, cookieSecure } from '../src/lib/config.ts'
-import { createRateLimiter } from '../src/lib/rate-limit.ts'
 import {
   SESSION_SECONDS, createSessionToken, createVoterToken, readVoterToken, safeEqual, verifySessionToken,
 } from '../src/lib/tokens.ts'
@@ -49,10 +48,8 @@ describe('configuration', () => {
     expect(cookieSecure({ NODE_ENV: 'production', COOKIE_SECURE: 'false' })).toBe(false)
   })
 
-  it('compares strings and limits attempts', () => {
+  it('compares strings', () => {
     expect(safeEqual('a', 'a')).toBe(true)
     expect(safeEqual('a', 'ab')).toBe(false)
-    const limiter = createRateLimiter(2, 1000)
-    expect([limiter.take('k', 0), limiter.take('k', 1), limiter.take('k', 2), limiter.take('k', 1001)]).toEqual([true, true, false, true])
   })
 })

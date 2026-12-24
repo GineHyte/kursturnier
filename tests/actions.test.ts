@@ -74,11 +74,12 @@ describe('admin server actions', () => {
     expect((await addCourse({}, form({ name: 'kurs', color: 'gelb' }))).message).toBe('Einen Kurs mit dem Namen „kurs“ gibt es schon.')
   })
 
-  it('rate limits repeated login attempts', async () => {
+  it('does not lock out login after repeated wrong passwords', async () => {
     const { login } = await import('../src/app/admin/login/actions.ts')
-    let message = ''
-    for (let i = 0; i < 10; i++) message = (await login({}, form({ password: 'falsch' }))).message ?? ''
-    expect(message).toMatch(/Zu viele Versuche/)
+    for (let i = 0; i < 120; i++) {
+      expect((await login({}, form({ password: 'falsch' }))).message).toBe('Das Passwort ist falsch.')
+    }
+    await expect(login({}, form({ password: 'geheim' }))).rejects.toThrow('REDIRECT /admin')
   })
 })
 
