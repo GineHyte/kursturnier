@@ -4,10 +4,9 @@
 .lanes { flex: 1; display: flex; flex-direction: column; border-bottom: 4px solid var(--line); }
 .lane {
   flex: 1 0 auto;
-  max-height: 16rem;
   min-height: 5.5rem;
   display: grid;
-  grid-template-columns: clamp(1.7rem, 4.6vw, 4rem) clamp(4.25rem, 16vw, 15rem) minmax(0, 1fr) auto;
+  grid-template-columns: clamp(1.7rem, 4.6vw, 4rem) minmax(0, 1fr) auto;
   align-items: stretch;
   column-gap: clamp(0.4rem, 1.5vw, 1.5rem);
   padding-inline: var(--gutter);
@@ -15,7 +14,7 @@
   position: relative;
 }
 
-.rank, .label, .points {
+.rank, .points {
   align-self: center;
   font-family: var(--paint);
   font-weight: 800;
@@ -24,7 +23,6 @@
   white-space: nowrap;
 }
 .rank { font-size: clamp(1.5rem, 4vw, 3.5rem); }
-.label { font-size: clamp(2.75rem, min(10vw, 11svh), 9rem); color: var(--paint-color); text-transform: uppercase; }
 .points { font-size: clamp(2.25rem, min(8vw, 10svh), 7.5rem); text-align: right; min-width: 2.2ch; }
 
 /* The start line of the lane. */
@@ -37,7 +35,17 @@
   border-left: 4px solid var(--line);
   padding-block: 0.6rem;
 }
-.name { padding-left: 0.6rem; color: var(--soft); font-weight: 700; font-size: clamp(0.9rem, 1.6vw, 1.5rem); }
+.name {
+  padding-left: 0.6rem;
+  color: var(--paint-color);
+  font-family: var(--paint);
+  font-weight: 800;
+  font-size: clamp(1.75rem, min(5vw, 7svh), 4.5rem);
+  line-height: 1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
 .stripArea { display: flex; flex: 0 1 45%; min-height: 1.5rem; max-height: 5rem; }
 .strip {
   width: calc(var(--share) * 100%);
@@ -52,23 +60,34 @@
 .entries { margin-top: 1.25rem; border-top: 3px solid var(--line); }
 .entries li {
   display: grid;
-  grid-template-columns: 4.5rem 3.5rem minmax(0, 1fr);
+  grid-template-columns: minmax(3.5rem, max-content) minmax(0, 1fr);
   gap: 0.25rem 0.75rem;
   align-items: center;
   padding: 0.7rem 0;
   border-bottom: 3px solid var(--rule);
 }
-.entryCourse { justify-self: start; min-width: 3.5rem; padding: 0.1rem 0.4rem; color: var(--ink); text-align: center; font-family: var(--paint); font-size: 1.4rem; }
-.amount { font-family: var(--paint); font-size: 1.75rem; text-align: right; font-variant-numeric: tabular-nums; }
-.entries time { grid-column: 3; color: var(--soft); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.entryCourse {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-width: 3.5rem;
+  max-width: 100%;
+  padding: 0.1rem 0.4rem;
+  color: var(--ink);
+  text-align: center;
+  font-family: var(--paint);
+  font-size: 1.4rem;
+  line-height: 1.15;
+  hyphens: auto;
+}
+.amount { font-family: var(--paint); font-size: 1.75rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.entries time { grid-column: 2; color: var(--soft); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 .game { color: var(--soft); }
 
-@media (min-width: 40rem) {
-  .entries li { grid-template-columns: 5rem 4.5rem minmax(0, 1fr) auto; }
-  .entries time { grid-column: auto; }
+@media (min-width: 48rem) {
+  .entries li { grid-template-columns: 14rem minmax(4.5rem, max-content) minmax(0, 1fr) auto; }
+  .entryCourse, .entries time { grid-column: auto; }
 }
 @media (max-width: 24rem) {
-  .lane { grid-template-columns: 2ch 3.75rem minmax(0, 1fr) auto; padding-inline: 0.6rem; }
-  .label { font-size: 2.25rem; }
+  .lane { grid-template-columns: 2ch minmax(0, 1fr) auto; padding-inline: 0.6rem; }
   .points { font-size: 2rem; }
 }

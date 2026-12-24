@@ -11,7 +11,7 @@ UI language: German, simple (B1/B2), informal "ihr/du".
 More pages will follow, so navigation is driven by one list in `src/lib/nav.ts`.
 
 ## Rules
-- Courses: name, short label (e.g. "T1"), colour. Created by the admin; never hardcoded.
+- Courses: name (unique, at most 40 characters), colour. Created by the admin; never hardcoded.
 - Points are a ledger, never an editable total. Entry = course, amount (integer, may be negative, not 0),
   reason, optional game, timestamp. Total = SUM. Wrong entries can be deleted.
 - Equal totals share a rank (1, 2, 2, 4).

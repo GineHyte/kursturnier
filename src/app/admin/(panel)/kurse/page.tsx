@@ -17,13 +17,8 @@ function CourseFields({ course, fallback }: { course?: Course; fallback: string 
     <>
       <label className="field">
         <span>Name</span>
-        <input name="name" required maxLength={60} defaultValue={course?.name} autoComplete="off" />
+        <input name="name" required maxLength={40} defaultValue={course?.name} autoComplete="off" />
         <FieldError name="name" />
-      </label>
-      <label className="field">
-        <span>Kürzel (höchstens 4 Zeichen, z. B. T1)</span>
-        <input name="label" required maxLength={4} defaultValue={course?.label} autoComplete="off" />
-        <FieldError name="label" />
       </label>
       <fieldset>
         <legend>Farbe</legend>
@@ -57,9 +52,8 @@ export default async function CoursesPage() {
           {courses.map((course) => (
             <li key={course.id} className={styles.item}>
               <span className={styles.chip} style={{ background: colorHex(course.color) }}>
-                {course.label}
+                {course.name}
               </span>
-              <span className={styles.grow}>{course.name}</span>
               <details className={styles.edit}>
                 <summary className="button button-plain">Bearbeiten</summary>
                 <ActionForm action={editCourse} className={styles.form}>
@@ -72,7 +66,7 @@ export default async function CoursesPage() {
                 action={removeCourse}
                 id={course.id}
                 label="Löschen"
-                question={`Kurs ${course.label} wirklich löschen?`}
+                question={`Kurs „${course.name}“ wirklich löschen?`}
                 confirmLabel="Ja, löschen"
               />
             </li>

@@ -45,7 +45,7 @@ describe('admin server actions', () => {
   it('all reject a call without a session and change nothing', async () => {
     const actions = await import('../src/app/admin/actions.ts')
     const { getDb } = await import('../src/lib/db/index.ts')
-    const data = form({ id: '1', name: 'Kurs', label: 'T1', color: 'gelb', title: 'x', lines: 'x' })
+    const data = form({ id: '1', name: 'Kurs', color: 'gelb', title: 'x', lines: 'x' })
     const all = Object.entries(actions)
     expect(all.length).toBeGreaterThanOrEqual(16)
 
@@ -68,9 +68,10 @@ describe('admin server actions', () => {
     expect(jar.has('kt_admin')).toBe(false)
     await expect(login({}, form({ password: 'geheim' }))).rejects.toThrow('REDIRECT /admin')
 
-    const bad = await addCourse({}, form({ name: '', label: 'T1', color: 'gelb' }))
+    const bad = await addCourse({}, form({ name: '', color: 'gelb' }))
     expect(bad.fieldErrors?.name).toBe('Name fehlt.')
-    expect((await addCourse({}, form({ name: 'Kurs', label: 'T1', color: 'gelb' }))).ok).toBe(true)
+    expect((await addCourse({}, form({ name: 'Kurs', color: 'gelb' }))).ok).toBe(true)
+    expect((await addCourse({}, form({ name: 'kurs', color: 'gelb' }))).message).toBe('Einen Kurs mit dem Namen „kurs“ gibt es schon.')
   })
 
   it('rate limits repeated login attempts', async () => {

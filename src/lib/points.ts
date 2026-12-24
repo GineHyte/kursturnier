@@ -2,22 +2,21 @@ import type { Db } from './db/index.ts'
 import { UserError } from './errors.ts'
 import type { PointInput } from './schemas.ts'
 
-export type Standing = { id: number; name: string; label: string; color: string; total: number; rank: number; share: number }
+export type Standing = { id: number; name: string; color: string; total: number; rank: number; share: number }
 
 export type PointEntry = {
   id: number
   amount: number
   reason: string
   createdAt: string
-  courseLabel: string
   courseName: string
   courseColor: string
   gameTitle: string | null
 }
 
 /** Equal totals share a rank (1, 2, 2, 4). `share` is the strip length relative to the leader, 0..1. */
-export function rank<T extends { total: number; label: string }>(rows: T[]): (T & { rank: number; share: number })[] {
-  const sorted = [...rows].sort((a, b) => b.total - a.total || a.label.localeCompare(b.label, 'de', { numeric: true }))
+export function rank<T extends { total: number; name: string }>(rows: T[]): (T & { rank: number; share: number })[] {
+  const sorted = [...rows].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'de', { numeric: true }))
   const leader = sorted[0]?.total ?? 0
   let current = 0
   return sorted.map((row, i) => {
@@ -29,7 +28,7 @@ export function rank<T extends { total: number; label: string }>(rows: T[]): (T 
 export function leaderboard(db: Db): Standing[] {
   const rows = db
     .prepare(
-      `SELECT c.id, c.name, c.label, c.color, COALESCE(SUM(p.amount), 0) AS total
+      `SELECT c.id, c.name, c.color, COALESCE(SUM(p.amount), 0) AS total
        FROM courses c LEFT JOIN point_entries p ON p.course_id = c.id
        GROUP BY c.id`,
     )
@@ -41,7 +40,7 @@ export function latestEntries(db: Db, limit: number): PointEntry[] {
   return db
     .prepare(
       `SELECT p.id, p.amount, p.reason, p.created_at AS createdAt,
-              c.label AS courseLabel, c.name AS courseName, c.color AS courseColor, g.title AS gameTitle
+              c.name AS courseName, c.color AS courseColor, g.title AS gameTitle
        FROM point_entries p
        JOIN courses c ON c.id = p.course_id
        LEFT JOIN games g ON g.id = p.game_id

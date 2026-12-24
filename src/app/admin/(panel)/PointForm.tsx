@@ -39,7 +39,7 @@ export function PointForm(props: { courses: Course[]; games: { id: number; title
           {props.courses.map((course) => (
             <label key={course.id} className={styles.choice} style={{ '--paint-color': colorHex(course.color) } as CSSProperties}>
               <input type="radio" name="courseId" value={course.id} required />
-              <span title={course.name}>{course.label}</span>
+              <span>{course.name}</span>
             </label>
           ))}
         </div>

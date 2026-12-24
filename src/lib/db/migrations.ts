@@ -63,4 +63,8 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX ballot_choices_option ON ballot_choices (round_id, game_id);
   `,
+  `
+  DROP INDEX courses_label;
+  ALTER TABLE courses DROP COLUMN label;
+  `,
 ]

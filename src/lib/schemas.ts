@@ -18,8 +18,7 @@ const wholeNumber = (field: string) =>
 export const idSchema = z.coerce.number().int().positive()
 
 export const courseSchema = z.object({
-  name: text('Name', 60),
-  label: text('Kürzel', 4),
+  name: text('Name', 40),
   color: z.enum(COLOR_KEYS, { error: 'Bitte eine Farbe wählen.' }),
 })
 

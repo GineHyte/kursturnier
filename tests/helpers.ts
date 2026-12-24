@@ -19,6 +19,6 @@ export function tempDb(): { db: Db; path: string; cleanup: () => void } {
   }
 }
 
-export const course = (db: Db, label: string) => createCourse(db, { name: `Kurs ${label}`, label, color: 'gelb' })
+export const course = (db: Db, name: string) => createCourse(db, { name, color: 'gelb' })
 export const games = (db: Db, n: number) =>
   Array.from({ length: n }, (_, i) => createGame(db, { title: `Spiel ${i + 1}`, description: '', status: 'idea' }))

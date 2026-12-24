@@ -42,7 +42,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Promi
           {entries.map((e) => (
             <li key={e.id} className={styles.entry}>
               <span className={styles.chip} style={{ background: colorHex(e.courseColor) }}>
-                {e.courseLabel}
+                {e.courseName}
               </span>
               <strong className={styles.number}>{formatSigned(e.amount)}</strong>
               <span className={styles.grow}>
@@ -56,7 +56,7 @@ export default async function PointsPage({ searchParams }: { searchParams: Promi
                 action={removeEntry}
                 id={e.id}
                 label="Löschen"
-                question={`Eintrag ${formatSigned(e.amount)} für ${e.courseLabel} wirklich löschen?`}
+                question={`Eintrag ${formatSigned(e.amount)} für ${e.courseName} wirklich löschen?`}
                 confirmLabel="Ja, löschen"
               />
             </li>

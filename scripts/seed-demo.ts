@@ -27,7 +27,7 @@ db.transaction(() => {
       ['D4', 'limette', 60],
       ['D5', 'flieder', 0],
     ] as const
-  ).map(([label, color, total]) => ({ id: createCourse(db, { name: `Demo-Kurs ${label}`, label, color }), total }))
+  ).map(([short, color, total]) => ({ id: createCourse(db, { name: `Demo-Kurs ${short}`, color }), total }))
 
   const games = Array.from({ length: 14 }, (_, i) =>
     createGame(db, {

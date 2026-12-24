@@ -34,13 +34,10 @@ export default function RankingPage() {
                 style={{ '--paint-color': colorHex(course.color), '--share': course.share, '--delay': `${Math.min(i * 50, 200)}ms` } as CSSProperties}
               >
                 <span className="sr-only">
-                  {course.rank}. Platz, {course.label} ({course.name}), {plural(course.total, 'Punkt', 'Punkte')}
+                  {course.rank}. Platz, {course.name}, {plural(course.total, 'Punkt', 'Punkte')}
                 </span>
                 <span className={styles.rank} aria-hidden="true">
                   {course.rank}.
-                </span>
-                <span className={styles.label} aria-hidden="true">
-                  {course.label}
                 </span>
                 <span className={styles.track} aria-hidden="true">
                   <span className={styles.name}>{course.name}</span>
@@ -63,8 +60,8 @@ export default function RankingPage() {
           <ul className={styles.entries}>
             {entries.map((entry) => (
               <li key={entry.id}>
-                <span className={styles.entryCourse} style={{ background: colorHex(entry.courseColor) }} title={entry.courseName}>
-                  {entry.courseLabel}
+                <span className={styles.entryCourse} style={{ background: colorHex(entry.courseColor) }}>
+                  {entry.courseName}
                 </span>
                 <span className={styles.amount}>
                   {formatSigned(entry.amount)}

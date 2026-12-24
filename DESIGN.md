@@ -15,10 +15,10 @@ The site is that floor seen from above. Flat paint on a floor: no shadows, glass
 
 ## Rangliste (signature)
 Lanes, not a table with cards. Each course is a full-width lane between white lines, ordered by rank.
-The short label is painted huge at the lane start, like a lane number. A solid strip in the course colour runs
+The course name is painted big in the course colour above its strip and wraps when long. A solid strip in the course colour runs
 from the start, its length proportional to points / leader's points. Points sit large at the lane end. Rank is explicit.
 Lanes grow to fill a tall screen when there are few courses. Zero and negative totals show no strip.
-Semantics: an ordered list that reads "1. Platz, T1, 120 Punkte".
+Semantics: an ordered list that reads "1. Platz, NAME, 120 Punkte".
 Below: the latest point entries (course, amount, reason, date) as a plain ruled list.
 One motion moment: the strips are painted from the start line on load (ease-out expo, <= 900ms, slight stagger).
 Visible without JS; off with prefers-reduced-motion.

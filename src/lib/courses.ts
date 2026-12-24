@@ -2,30 +2,32 @@ import type { Db } from './db/index.ts'
 import { UserError } from './errors.ts'
 import type { CourseInput } from './schemas.ts'
 
-export type Course = { id: number; name: string; label: string; color: string }
+export type Course = { id: number; name: string; color: string }
 
 export function listCourses(db: Db): Course[] {
-  return db.prepare('SELECT id, name, label, color FROM courses ORDER BY label COLLATE NOCASE').all() as Course[]
+  const courses = db.prepare('SELECT id, name, color FROM courses').all() as Course[]
+  // Sorted here because SQLite would put "T10" before "T2".
+  return courses.sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }))
 }
 
-function assertLabelFree(db: Db, label: string, exceptId = 0) {
-  const taken = db.prepare('SELECT 1 FROM courses WHERE label = ? COLLATE NOCASE AND id <> ?').get(label, exceptId)
-  if (taken) throw new UserError(`Das Kürzel „${label}“ ist schon vergeben.`)
+function assertNameFree(db: Db, name: string, exceptId = 0) {
+  const taken = db.prepare('SELECT 1 FROM courses WHERE name = ? COLLATE NOCASE AND id <> ?').get(name, exceptId)
+  if (taken) throw new UserError(`Einen Kurs mit dem Namen „${name}“ gibt es schon.`)
 }
 
 export function createCourse(db: Db, input: CourseInput): number {
-  assertLabelFree(db, input.label)
+  assertNameFree(db, input.name)
   const result = db
-    .prepare('INSERT INTO courses (name, label, color, created_at) VALUES (?, ?, ?, ?)')
-    .run(input.name, input.label, input.color, new Date().toISOString())
+    .prepare('INSERT INTO courses (name, color, created_at) VALUES (?, ?, ?)')
+    .run(input.name, input.color, new Date().toISOString())
   return Number(result.lastInsertRowid)
 }
 
 export function updateCourse(db: Db, id: number, input: CourseInput): void {
-  assertLabelFree(db, input.label, id)
+  assertNameFree(db, input.name, id)
   const result = db
-    .prepare('UPDATE courses SET name = ?, label = ?, color = ? WHERE id = ?')
-    .run(input.name, input.label, input.color, id)
+    .prepare('UPDATE courses SET name = ?, color = ? WHERE id = ?')
+    .run(input.name, input.color, id)
   if (result.changes === 0) throw new UserError('Diesen Kurs gibt es nicht mehr.')
 }
 
